@@ -16,7 +16,7 @@
     "@db-mcp/core": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "dotenv": "^16.6.1",
-    "mysql2": "^3.26.1",
+    "mysql2": "^3.24.6",
     "pg": "^8.23.1"
   },
   "devDependencies": {

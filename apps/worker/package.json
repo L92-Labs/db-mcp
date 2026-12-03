@@ -14,7 +14,7 @@
     "@cloudflare/workers-oauth-provider": "^1.4.0",
     "@db-mcp/core": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "mysql2": "^3.26.1",
+    "mysql2": "^3.24.6",
     "pg": "^8.23.1"
   },
   "devDependencies": {
