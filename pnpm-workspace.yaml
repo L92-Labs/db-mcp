@@ -5,3 +5,6 @@ packages:
 onlyBuiltDependencies:
   - esbuild
   - workerd
+
+overrides:
+  miniflare>ws: ^8.23.0
