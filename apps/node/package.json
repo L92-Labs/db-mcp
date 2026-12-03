@@ -14,15 +14,15 @@
   },
   "dependencies": {
     "@db-mcp/core": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.32.1",
-    "dotenv": "^16.5.0",
-    "mysql2": "^3.24.6",
-    "pg": "^8.16.3"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "dotenv": "^16.6.1",
+    "mysql2": "^3.26.1",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@types/node": "^22.15.0",
-    "@types/pg": "^8.15.0",
-    "tsx": "^4.19.0",
-    "typescript": "^5.8.0"
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   }
 }
