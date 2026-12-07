@@ -10,17 +10,17 @@
     "build": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cfworker/json-schema": "^4.1.7",
+    "@cfworker/json-schema": "^4.1.8",
     "@cloudflare/workers-oauth-provider": "^1.4.0",
     "@db-mcp/core": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "mysql2": "^3.24.6",
+    "mysql2": "^3.26.1",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261201.1",
+    "@cloudflare/workers-types": "^5.20261202.1",
     "@types/pg": "^8.23.1",
     "typescript": "^5.9.3",
-    "wrangler": "^4.170.0"
+    "wrangler": "^4.171.0"
   }
 }
