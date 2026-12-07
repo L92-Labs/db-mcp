@@ -21,7 +21,7 @@
     "@types/pg": "^8.23.1",
     "mysql2": "^3.24.6",
     "pg": "^8.23.1",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vitest": "^4.1.12"
   },
   "engines": {
