@@ -14,6 +14,9 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
+env:
+  IMAGE_NAME: ghcr.io/l92-labs/db-mcp
+
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -42,7 +45,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
@@ -77,11 +80,90 @@ jobs:
           done
           exit 1
 
-  publish:
+
+  check-arm64-image:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build Docker image on native ARM64
+        run: docker build --platform linux/arm64 .
+
+  build-images:
     needs: checks
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-    runs-on: ubuntu-latest
-    # Lock before checkout/tag fetch; keep older queued releases from being dropped.
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Validate release metadata before registry login
+        id: metadata
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          version=''
+          if [[ "$REF_TYPE" == tag ]]; then version="${REF_NAME#v}"; fi
+          metadata=$(node scripts/image-tags.mjs "$version")
+          {
+            echo "revision=$(jq -r '.sha' <<< "$metadata")"
+            echo "version=$version"
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push ${{ matrix.arch }} image by digest
+        env:
+          ARCH: ${{ matrix.arch }}
+          REVISION: ${{ steps.metadata.outputs.revision }}
+          VERSION: ${{ steps.metadata.outputs.version }}
+        run: |
+          labels=(
+            --label 'org.opencontainers.image.source=https://github.com/L92-Labs/db-mcp'
+            --label "org.opencontainers.image.revision=$REVISION"
+            --label 'org.opencontainers.image.licenses=MIT'
+          )
+          if [[ -n "$VERSION" ]]; then
+            labels+=(--label "org.opencontainers.image.version=$VERSION")
+          fi
+
+          docker buildx build --platform "linux/$ARCH" --provenance=mode=min --sbom=true \
+            --output "type=image,name=$IMAGE_NAME,push-by-digest=true,name-canonical=true,push=true" \
+            --metadata-file "$RUNNER_TEMP/build-metadata.json" "${labels[@]}" .
+          jq -er '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' \
+            "$RUNNER_TEMP/build-metadata.json" > "$RUNNER_TEMP/digest"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digest
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    needs: build-images
+    runs-on: ubuntu-24.04
+    # Recalculate latest after acquiring the cross-ref lock.
     concurrency:
       group: db-mcp-ghcr-publish
       cancel-in-progress: false
@@ -96,29 +178,45 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
-      - name: Validate release metadata before registry login
+          node-version: 24
+      - name: Resolve image tags before registry login
+        id: metadata
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
         run: |
           version=''
-          if [ "$REF_TYPE" = tag ]; then version="${REF_NAME#v}"; fi
-          node scripts/image-tags.mjs "$version"
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+          if [[ "$REF_TYPE" == tag ]]; then version="${REF_NAME#v}"; fi
+          metadata=$(node scripts/image-tags.mjs "$version")
+          echo "json=$metadata" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          platforms: arm64
+          pattern: digest-*
+          path: ${{ runner.temp }}/digests
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish amd64 and arm64 manifest
+      - name: Publish the AMD64 and ARM64 manifest
+        shell: bash
         env:
-          REF_TYPE: ${{ github.ref_type }}
-          REF_NAME: ${{ github.ref_name }}
+          METADATA: ${{ steps.metadata.outputs.json }}
         run: |
-          version=''
-          if [ "$REF_TYPE" = tag ]; then version="${REF_NAME#v}"; fi
-          node scripts/publish-image.mjs --version "$version" --push
+          sources=()
+          for arch in amd64 arm64; do
+            digest=$(cat "$RUNNER_TEMP/digests/digest-$arch/digest")
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            source="$IMAGE_NAME@$digest"
+            docker buildx imagetools inspect --raw "$source" |
+              jq -e --arg arch "$arch" 'any(.manifests[]; .platform.os == "linux" and .platform.architecture == $arch)' >/dev/null
+            sources+=("$source")
+          done
+
+          tag_names=$(jq -er '.tags[]' <<< "$METADATA")
+          tags=()
+          while IFS= read -r tag; do
+            tags+=(--tag "$IMAGE_NAME:$tag")
+          done <<< "$tag_names"
+          docker buildx imagetools create "${tags[@]}" "${sources[@]}"

@@ -92,8 +92,8 @@ example uses the `postgres` connection created by `DATABASE_URL`.
 
 ## Node / stdio (Claude Desktop, Cursor, Claude Code)
 
-<!-- source: CONTRIBUTING.md ("Use Node 22 and the pnpm version pinned in package.json"); package.json:10 -->
-Needs Node 22 and the pnpm version pinned in `package.json` ([CONTRIBUTING.md](CONTRIBUTING.md)).
+<!-- source: CONTRIBUTING.md ("Use Node 24 and the pnpm version pinned in package.json"); package.json:10 -->
+Needs Node 24 and the pnpm version pinned in `package.json` ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 <!-- source: commands from CONTRIBUTING.md -->
 ```bash
@@ -124,7 +124,7 @@ absolute checkout paths in the client configuration below.
 ## Docker (HTTP)
 
 <!-- source: docker-compose.yml:2; source: apps/node/src/server.ts:56; source: .env.example:36-50; source: packages/core/src/config.ts:258-259; source: scripts/smoke.mjs:7,25-37; source: package.json:8; source: package.json:18; source: CONTRIBUTING.md:3 -->
-From the repository root, use Docker Compose v2, Node 22 and the pnpm version
+From the repository root, use Docker Compose v2, Node 24 and the pnpm version
 pinned in `package.json`. Edit `.env` as indicated before starting Compose.
 
 ```bash
@@ -433,7 +433,7 @@ pnpm test        # unit: classifier, config, policy, budget, audit, dispatch, MC
 ```
 
 <!-- source: scripts/oauth-smoke.mjs:2-7,42-43,118-125; apps/worker/src/oauth.ts:113-127; apps/worker/src/index.ts:35-38,95-98; apps/worker/.dev.vars.example:2-6; apps/worker/wrangler.toml:15-18,27-35; apps/worker/package.json:7; https://developers.cloudflare.com/kv/concepts/kv-bindings/ -->
-For the OAuth smoke test, use Node 22 and install dependencies with `pnpm install`
+For the OAuth smoke test, use Node 24 and install dependencies with `pnpm install`
 at the repository root.
 
 1. Keep or restore the `[[kv_namespaces]]` entry with `binding = "OAUTH_KV"` in
