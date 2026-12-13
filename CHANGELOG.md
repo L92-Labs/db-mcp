@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 — 2026-12-13
 
 - BigQuery `columns_search` returns the queried project on each row, so explicitly
   allowlisted cross-project datasets (`project.dataset`) keep their rows instead of
@@ -21,6 +21,7 @@
 - MySQL dry-run inserts disclose AUTO_INCREMENT consumption
   (`rolled back, except auto-increment counters (…)`), matching the Postgres
   sequence note.
+- Update database drivers, the MCP SDK, TypeScript and container CI dependencies.
 
 ## 0.1.0 — 2026-10-19
 

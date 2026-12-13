@@ -1,6 +1,6 @@
 {
   "name": "db-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Database MCP (Postgres + BigQuery) — Docker or Cloudflare Workers + Hyperdrive, read-only or read/write",
   "license": "MIT",
