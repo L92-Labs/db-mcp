@@ -1,6 +1,6 @@
 # db-mcp
 
-[![CI](https://github.com/L92-Labs/db-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/L92-Labs/db-mcp/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/L92-Labs/db-mcp)](https://github.com/L92-Labs/db-mcp/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/L92-Labs/db-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/L92-Labs/db-mcp/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/L92-Labs/db-mcp)](https://github.com/L92-Labs/db-mcp/releases) [![Docker image](https://img.shields.io/badge/Docker-GHCR-2496ED?logo=docker&logoColor=white)](https://github.com/orgs/L92-Labs/packages/container/package/db-mcp) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 <!-- source: badges only for what the repo has. CI = .github/workflows/ci.yml; release = the GitHub release of tag v0.1.0; license = LICENSE -->
 Database **MCP** server for L92 Labs: **Postgres**, **MySQL** and **BigQuery**. One tool surface, two runtimes:
@@ -17,8 +17,7 @@ Start here: [published Docker image](#quick-start-published-image),
 
 ## Quick start: published image
 
-Requires Docker Compose v2. Images become available after the first successful
-publish; anonymous pulls require the GHCR package to be public.
+Requires Docker Compose v2 and a database reachable from the container.
 
 <!-- source: .env.example; docker-compose.image.yml; .github/workflows/ci.yml:71-78 (bounded health polling) -->
 ```bash
@@ -42,9 +41,8 @@ docker compose -f docker-compose.image.yml up -d
 ```
 
 Connect a Streamable HTTP MCP client to `http://127.0.0.1:8787/mcp` with
-`Authorization: Bearer <your-token>`. `/health` checks server/config
-availability, not database access; call `connection_info` to verify the
-connection.
+`Authorization: Bearer <your-token>`. `/health` checks startup and configuration.
+Call `connection_info` to verify database access.
 
 > [!NOTE]
 > The database host must be reachable from inside the container; `localhost` in a DB URL refers to the container itself.
@@ -78,6 +76,19 @@ To update, change `DB_MCP_IMAGE` if pinned, then repeat `pull` and `up -d`.
 To roll back, set the previous version/digest and repeat those commands.
 Inspect status/logs with `docker compose -f docker-compose.image.yml ps` and
 `docker compose -f docker-compose.image.yml logs --tail=100 db-mcp`.
+
+## Example MCP calls
+
+Call the tools from your connected MCP client with these JSON arguments. This
+example uses the `postgres` connection created by `DATABASE_URL`.
+
+| Goal | Tool | Arguments |
+|------|------|-----------|
+| Verify database access | `connection_info` | `{"connection":"postgres"}` |
+| Explore schemas | `schemas_list` | `{"connection":"postgres"}` |
+| Run a read-only query | `sql_query` | `{"connection":"postgres","sql":"SELECT 1 AS one"}` |
+
+![db-mcp tool preview showing schema listing, table descriptions, column search, and read-only SQL](docs/tool-preview.svg)
 
 ## Node / stdio (Claude Desktop, Cursor, Claude Code)
 
