@@ -54,6 +54,14 @@ or use `ghcr.io/l92-labs/db-mcp@sha256:<digest>` for a pinned image. Available
 tags: stable `latest`, exact SemVer, and `sha-<full-commit>`. Main commits and
 prereleases never advance `latest`.
 
+To inspect startup logs or stop the published image, use the same Compose
+file you used to start it. Plain `docker compose` selects the source build.
+
+```bash
+docker compose -f docker-compose.image.yml logs --tail=50
+docker compose -f docker-compose.image.yml down
+```
+
 For a Cloudflare Tunnel, set `TUNNEL_TOKEN`, configure the tunnel's public HTTPS
 hostname to service `http://db-mcp:8787`, then run:
 
