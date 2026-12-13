@@ -5,7 +5,7 @@
   "description": "Database MCP (Postgres + BigQuery) — Docker or Cloudflare Workers + Hyperdrive, read-only or read/write",
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@10.18.0",
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
     "build": "pnpm --filter @db-mcp/core build && pnpm --filter @db-mcp/node build",
     "typecheck": "pnpm --filter @db-mcp/core build && pnpm -r typecheck",
@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@types/node": "^22.20.8",
+    "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
     "mysql2": "^3.26.6",
     "pg": "^8.23.1",
@@ -25,6 +25,6 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=24.0.0"
   }
 }

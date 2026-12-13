@@ -1,7 +1,8 @@
 # Container releases
 
 Image: `ghcr.io/l92-labs/db-mcp`. Platforms: `linux/amd64`, `linux/arm64`.
-CI and the manual fallback use the same publisher and tag policy.
+CI builds on native AMD64 and ARM64 runners and assembles the manifest from their
+digests. CI and the manual fallback share the same tag policy.
 
 | Trigger | Tags |
 |---|---|
@@ -9,7 +10,7 @@ CI and the manual fallback use the same publisher and tag policy.
 | Git tag `v0.1.1` matching root `package.json` | `sha-<commit>`, `0.1.1`, `latest` |
 | Git tag `v0.2.0-rc.1` matching root `package.json` | `sha-<commit>`, `0.2.0-rc.1` |
 | Older stable release backfill | SHA and version only; does not move `latest` |
-| Pull request | Tests and local Docker build; no registry login or publishing |
+| Pull request | Tests and native AMD64 and ARM64 Docker builds; no registry login or publishing |
 
 `latest` follows the highest stable version among fetched Git tags. Fetch all tags
 before a manual publish. CI publishing is serialized across refs. Avoid publishing
@@ -48,7 +49,7 @@ docker buildx imagetools inspect "ghcr.io/l92-labs/db-mcp:$version"
 
 ## Manual fallback (Actions billing/outage)
 
-Requires Git, Node 22, Docker with Buildx, and registry access. Run the same
+Requires Git, Node 24, Docker with Buildx, and registry access. Run the same
 validation above plus the [real Postgres/MySQL tests](../README.md#tests) before
 publishing. Those require isolated seeded databases and both `TEST_DATABASE_URL`
 and `TEST_MYSQL_URL`; unset variables skip the live tests. BigQuery tests use

@@ -1,6 +1,6 @@
 # Contributing
 
-Use Node 22 and the pnpm version pinned in `package.json`.
+Use Node 24 and the pnpm version pinned in `package.json`.
 
 ```bash
 corepack enable
